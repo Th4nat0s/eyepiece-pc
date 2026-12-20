@@ -1,5 +1,7 @@
 # eyepiece-pc
 
+**Fork expérimental** · [Tester PC Display temporaire sur Mac Apple Silicon](tools/temporary/README.md)
+
 PC side of **Eyepiece**: use the DJI Goggles 3 as a USB display for your PC, with head tracking back.
 `eyepiece-pc` captures the PC screen, encodes it with low latency (NVENC, VAAPI, AMF, QSV, macOS
 VideoToolbox or x264 through the FFmpeg libraries) and sends it over USB to the PC Display bridge (`pcdisplay_bridge`) on
