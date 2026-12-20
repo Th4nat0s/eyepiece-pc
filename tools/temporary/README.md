@@ -9,6 +9,8 @@ Expérimental. Essai sur table uniquement, aucun drone en vol. La mire et le bur
 - [SDK Platform Tools pour Mac](https://developer.android.com/tools/releases/platform-tools). Lance `Install-ADB.command` dans ce dossier. Le script utilise Homebrew quand disponible, sinon télécharge l’archive officielle Google et l’installe dans `~/Downloads/platform-tools`.
 - [Python 3.9 ou plus récent](https://www.python.org/downloads/macos/). Aucune dépendance pip.
 
+Pour compiler le correctif ScreenCaptureKit sur Apple Silicon, lance `Build-Mac.command` dans ce dossier. Le script installe Rust et les bibliothèques FFmpeg via Homebrew, puis produit `target/release/eyepiece-pc`.
+
 ## Essai
 
 Depuis le dossier extrait du dépôt, ouvrir `tools/temporary` dans Terminal. Fermer l’onglet WebUSB pour libérer la connexion et laisser les lunettes au menu principal.
