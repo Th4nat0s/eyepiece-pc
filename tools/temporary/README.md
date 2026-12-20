@@ -13,6 +13,10 @@ Pour compiler le correctif ScreenCaptureKit sur Apple Silicon, lance `Build-Mac.
 
 ## Essai
 
+Sur le Mac, avec Tinkerglass temporaire et ADB déjà actifs, tu peux lancer `bash Lancer-60fps.command`. Le terminal indique où appuyer dans les lunettes. Le Bureau démarre automatiquement après OK sur **PC Display**. La cible est 60 i/s. Le débit réel dépend de la capture et de l’encodage.
+
+Appuie sur **Retour** dans les lunettes pour couper la vidéo, puis sur **Ctrl+C** dans le terminal pour arrêter le relais. Attends la restauration des dossiers avant de débrancher.
+
 Depuis le dossier extrait du dépôt, ouvrir `tools/temporary` dans Terminal. Fermer l’onglet WebUSB pour libérer la connexion et laisser les lunettes au menu principal.
 
 Si `adb devices` affiche `offline`, ferme l’onglet WebUSB, débranche puis rebranche le câble, et relance `Install-ADB.command` avant `Menu.command`.

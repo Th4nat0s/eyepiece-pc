@@ -10,6 +10,31 @@ import relay
 
 
 class MenuTests(unittest.TestCase):
+    def test_auto_bureau_starts_at_60_after_forward(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "port"
+            target = ["adb", "-t", "5"]
+            bridge = unittest.mock.MagicMock()
+            bridge.stdout = unittest.mock.MagicMock()
+            bridge.poll.return_value = 0
+            client = sp.CompletedProcess([], 0)
+
+            def run_command(argv, **kwargs):
+                if argv[-2:] == ["--fps", "60"]:
+                    self.assertEqual(path.read_text().strip(), "45552")
+                    self.assertEqual(argv[2], str(relay.ROOT / "desktop.py"))
+                return client
+
+            with patch.object(sp, "Popen", return_value=bridge), \
+                    patch.object(relay, "wait_listener", return_value="41230"), \
+                    patch.object(sp, "check_output", return_value="45552\n"), \
+                    patch.object(sp, "run", side_effect=run_command) as run, \
+                    patch.object(relay.threading, "Thread"):
+                relay.serve(target, "1234", path, bureau_60=True)
+                self.assertEqual(run.call_args_list[0].args[0][-2:], ["--fps", "60"])
+                self.assertEqual(run.call_args.args[0], target + ["forward", "--remove", "tcp:45552"])
+                self.assertFalse(path.exists())
+
     def test_device(self):
         line = "sample device product:e3t_zv902 transport_id:5"
         self.assertEqual(relay.choose_transport(line, "sample"), "5")

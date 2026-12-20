@@ -108,7 +108,7 @@ def program(name):
     return (ROOT / name).read_text(encoding="utf-8") + "\n"
 
 
-def serve(adb, pid, portfile):
+def serve(adb, pid, portfile, bureau_60=False):
     if not re.fullmatch(r"[1-9][0-9]{0,8}", pid):
         raise ValueError("Invalid menu PID")
     command = PREFLIGHT + f"requested={pid}\n" + program("menu_bridge.sh") + program("menu_connect.sh")
@@ -123,9 +123,18 @@ def serve(adb, pid, portfile):
             tmp = portfile.with_suffix(".tmp")
             tmp.write_text(host.split(":")[1] + "\n", encoding="ascii")
             tmp.replace(portfile)
-            print("PC Display prêt. Dans un second terminal, lance Bureau.command.", flush=True)
-            print(f"Native client: eyepiece-pc --no-web --no-launch --video0 --codec h264 --host {host}", flush=True)
             try:
+                if bureau_60:
+                    print("PC Display prêt. Bureau lancé avec une cible de 60 i/s.", flush=True)
+                    print("Si macOS le demande, autorise la capture d’écran.", flush=True)
+                    client = sp.run([sys.executable, "-B", str(ROOT / "desktop.py"), "--fps", "60"])
+                    if client.returncode and proc.poll() is None:
+                        print(f"Bureau arrêté (code {client.returncode}).", file=sys.stderr)
+                    if proc.poll() is None:
+                        print("Appuie sur Retour dans les lunettes pour fermer PC Display.", flush=True)
+                else:
+                    print("PC Display prêt. Dans un second terminal, lance Bureau.command.", flush=True)
+                    print(f"Native client: eyepiece-pc --no-web --no-launch --video0 --codec h264 --host {host}", flush=True)
                 proc.wait()
             finally:
                 portfile.unlink(missing_ok=True)
@@ -141,7 +150,7 @@ def serve(adb, pid, portfile):
         proc.stdout.close()
 
 
-def watch_menu(adb, portfile):
+def watch_menu(adb, portfile, bureau_60=False):
     """Hold the volatile menu session only for this ADB transport."""
     script = PREFLIGHT + program("ram_display.sh") + program("menu_bridge.sh") + program("ram_menu.sh")
     guard = sp.Popen([*adb, "shell", "-T", "sh -s"], stdin=sp.PIPE, stdout=sp.PIPE,
@@ -167,12 +176,16 @@ def watch_menu(adb, portfile):
                 ready = True
                 thread.start()
                 print("Menu prêt. Choisir PC Display dans les lunettes.", flush=True)
+                if bureau_60:
+                    print("1. Ouvre Plus → Tinkerglass → Mods → PC Display.", flush=True)
+                    print("2. Valide la première ligne PC Display avec OK. Le Bureau démarre ici.", flush=True)
+                    print("3. Appuie sur Retour pour arrêter le flux. Ctrl+C ici termine le relais.", flush=True)
                 continue
             click = re.fullmatch(r"MENU_CLICK ([1-9][0-9]{0,8})", event)
             if ready and click:
                 print("PC Display sélectionné. Ouverture de l’écran d’attente.", flush=True)
                 try:
-                    serve(adb, click[1], portfile)
+                    serve(adb, click[1], portfile, bureau_60)
                 except sp.CalledProcessError as exc:
                     print(f"Client terminé (code {exc.returncode}).", file=sys.stderr)
                 except (RuntimeError, sp.TimeoutExpired) as exc:
@@ -202,6 +215,7 @@ def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="read-only preflight")
+    parser.add_argument("--bureau-60", action="store_true", help="lance le bureau à 60 i/s après OK dans le casque")
     args = parser.parse_args()
     adb = shutil.which("adb")
     if not adb:
@@ -217,7 +231,7 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         portfile = folder / "port"
         portfile.unlink(missing_ok=True)
-        watch_menu(target, portfile)
+        watch_menu(target, portfile, args.bureau_60)
 
 
 if __name__ == "__main__":
