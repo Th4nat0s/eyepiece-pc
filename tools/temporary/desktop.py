@@ -209,9 +209,9 @@ def main():
     if opt.test:
         args = ["--source", "test", "--frames", "300", "--duration", "5", "--encoder", "x264"]
     elif sys.platform == "darwin":
-        # Ask ScreenCaptureKit for an opaque, scaled NV12 surface. The BGRA CPU
-        # path can preserve macOS compositor alpha around translucent toolbars.
-        args = ["--source", "sck", "--cursor", "--encoder", "videotoolbox", "--cpu-scale"]
+        # Ask ScreenCaptureKit for an opaque, scaled NV12 surface. Keep the
+        # native path so macOS compositor alpha never reaches the H.264 frames.
+        args = ["--source", "sck", "--cursor", "--encoder", "videotoolbox"]
     else:
         args = ["--source", "pipewire", "--cursor", "--encoder", "x264", "--cpu-scale"]
         cards = sorted(Path("/dev/dri").glob("card[0-9]*"))
