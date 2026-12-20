@@ -45,6 +45,12 @@ def choose_transport(devices, serial):
             continue
         matches.extend(f[13:] for f in cols if re.fullmatch(r"transport_id:[0-9]+", f))
     if len(matches) != 1:
+        state = next((cols[1] for line in devices.splitlines()
+                      if (cols := line.split()) and cols[0] == serial and len(cols) > 1), "absent")
+        if state == "offline":
+            raise RuntimeError("ADB voit les lunettes, mais elles sont offline. Ferme l’onglet WebUSB, relance adb et rebranche le câble.")
+        if state == "unauthorized":
+            raise RuntimeError("ADB attend une autorisation sur les lunettes. Autorise la clé puis relance.")
         raise RuntimeError("Connect one authorized Goggles 3 over USB and close the WebUSB tab.")
     return matches[0]
 

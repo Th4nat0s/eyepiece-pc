@@ -6,12 +6,14 @@ Expérimental. Essai sur table uniquement, aucun drone en vol. La mire et le bur
 
 - Une session **Tinkerglass temporaire déjà active**, avec PC Display, et une liaison ADB USB déjà autorisée sur tes propres lunettes. Le relais ne démarre pas ADB sur les lunettes. Il refuse le mode installé sur flash.
 - [Eyepiece 0.4.0 pour Mac ARM64](https://github.com/tinkerglass-org/eyepiece-pc/releases/tag/v0.4.0). Placer `Eyepiece.app` dans Applications puis quitter l’application avant le test.
-- [SDK Platform Tools pour Mac](https://developer.android.com/tools/releases/platform-tools). Décompresser le dossier `platform-tools` dans Téléchargements. Le lanceur cherche aussi ADB dans le PATH et le SDK Android standard.
+- [SDK Platform Tools pour Mac](https://developer.android.com/tools/releases/platform-tools). Lance `Install-ADB.command` dans ce dossier. Le script utilise Homebrew quand disponible, sinon télécharge l’archive officielle Google et l’installe dans `~/Downloads/platform-tools`.
 - [Python 3.9 ou plus récent](https://www.python.org/downloads/macos/). Aucune dépendance pip.
 
 ## Essai
 
 Depuis le dossier extrait du dépôt, ouvrir `tools/temporary` dans Terminal. Fermer l’onglet WebUSB pour libérer la connexion et laisser les lunettes au menu principal.
+
+Si `adb devices` affiche `offline`, ferme l’onglet WebUSB, débranche puis rebranche le câble, et relance `Install-ADB.command` avant `Menu.command`.
 
 1. Lancer `bash Menu.command --check` pour contrôler les prérequis sans montage.
 2. Lancer `bash Menu.command` et garder ce terminal ouvert. Attendre « Menu prêt ».

@@ -12,8 +12,7 @@ if ! command -v adb >/dev/null; then
     done
 fi
 if ! command -v adb >/dev/null; then
-    echo "ADB manque. Télécharge les Platform Tools pour Mac depuis Google et décompresse le ZIP dans Téléchargements."
-    echo "https://developer.android.com/tools/releases/platform-tools"
+    echo "ADB manque. Lance Install-ADB.command dans ce dossier." >&2
     exit 1
 fi
 if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then
