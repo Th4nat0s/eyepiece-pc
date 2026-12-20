@@ -148,9 +148,9 @@ def adapt(client, bridge):
     upstream.join(timeout=2)
 
 
-def run(binary, port, args):
+def run(binary, port, args, fps=60):
     native = "--video0" in sp.check_output([binary, "--help"], text=True, timeout=10)
-    base = [binary, "--no-web", "--no-launch", "--codec", "h264", "--fps", "60",
+    base = [binary, "--no-web", "--no-launch", "--codec", "h264", "--fps", str(fps),
             "--opentrack", "", *args]
     if native:
         return sp.call([*base, "--video0", "--host", f"127.0.0.1:{port}"])
@@ -186,6 +186,7 @@ def run(binary, port, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path)
+    parser.add_argument("--fps", type=int, choices=range(10, 101), default=60)
     parser.add_argument("--test", action="store_true", help="five-second pattern without screen capture")
     opt = parser.parse_args()
     candidates = [opt.binary] if opt.binary else [
@@ -216,7 +217,7 @@ def main():
         cards = sorted(Path("/dev/dri").glob("card[0-9]*"))
         if cards:
             args += ["--kms-device", str(cards[0])]
-    return run(binary, port, args)
+    return run(binary, port, args, opt.fps)
 
 
 if __name__ == "__main__":
