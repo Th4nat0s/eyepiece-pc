@@ -17,6 +17,13 @@ if ! command -v brew >/dev/null 2>&1; then
     echo "Homebrew manque : https://brew.sh" >&2
     exit 1
 fi
+developer_dir=$(xcode-select -p 2>/dev/null || true)
+if [[ -z "$developer_dir" || "$developer_dir" == "/Library/Developer/CommandLineTools" ]] || ! command -v xcodebuild >/dev/null 2>&1; then
+    echo "Xcode complet manque. Les Command Line Tools seuls ne compilent pas swift-bridge." >&2
+    echo "Installe Xcode depuis l'App Store, puis lance :" >&2
+    echo "  sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer" >&2
+    exit 1
+fi
 
 brew install rust ffmpeg pkg-config llvm python
 export LIBCLANG_PATH="$(brew --prefix llvm)/lib"
