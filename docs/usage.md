@@ -46,6 +46,9 @@ not start an ADB server, create a forward or change the USB mode. Selecting
 PC Display alone in a RAM trial does not supply a TCP endpoint. Keep a
 forward bound to loopback and use the goggles only on the ground.
 
+See the [experimental macOS setup](../tools/temporary/README.md) for the relay
+and the headset menu sequence.
+
 ## Basic use
 
 Connect the goggles over USB, then run:

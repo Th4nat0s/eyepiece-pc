@@ -1,6 +1,6 @@
 # PC Display temporaire sur Mac Apple Silicon
 
-Expérimental. Essai sur table uniquement, aucun drone en vol. La mire et le bureau ont été vus sur Goggles 3 sous Linux. La compatibilité du client officiel 0.4.0 a été testée sur un pont local sous Linux. Le test matériel sur Mac reste à faire.
+Expérimental. Essai sur table uniquement, aucun drone en vol. L’écran d’attente et le bouton Retour ont été testés sur Goggles 3 sous Linux. Le bureau et un jeu ont été affichés sur Goggles 3 avec une build du fork sous macOS 15.6.1 ARM64. Le profil de départ est H.264 logiciel à 30 i/s. La fluidité à 60 i/s et le défilement dans Terminal restent à valider.
 
 ## Prérequis
 
@@ -13,11 +13,11 @@ Expérimental. Essai sur table uniquement, aucun drone en vol. La mire et le bur
 
 Depuis le dossier extrait du dépôt, ouvrir `tools/temporary` dans Terminal. Fermer l’onglet WebUSB pour libérer la connexion et laisser les lunettes au menu principal.
 
-1. Lancer `bash Menu.command --check` pour contrôler les prérequis sans montage.
-2. Lancer `bash Menu.command` et garder ce terminal ouvert. Attendre « Menu prêt ».
-3. Dans les lunettes ouvrir **Plus → Tinkerglass → Mods → PC Display** et valider la première ligne **PC Display**. Attendre l’écran de connexion.
-4. Dans un second terminal au même endroit, lancer `bash Mire.command`. Après cinq secondes de mire, le pont doit revenir à son écran d’attente.
-5. Lancer `bash Bureau.command` pour autoriser le partage du bureau. Accepter la demande macOS pour la capture d’écran si nécessaire. Si macOS demande de relancer le client, le quitter puis relancer Bureau.command. [Autorisations de capture Apple](https://support.apple.com/guide/mac-help/control-access-to-screen-and-system-audio-recording-mchld6aa7d23/mac).
+1. Sur le Mac, lancer `bash Menu.command --check` pour contrôler les prérequis sans montage.
+2. Sur le Mac, lancer `bash Menu.command`. Garder ce terminal ouvert et attendre « Menu prêt ».
+3. Dans les lunettes, ouvrir **Plus → Tinkerglass → Mods → PC Display**. Appuyer sur OK sur la première ligne **PC Display**. Le casque affiche alors l’écran d’attente « Waiting for the PC ».
+4. Dans un deuxième terminal, lancer `bash Bureau.command --fps 30`. Autoriser la capture d’écran dans macOS si demandé, puis relancer la commande si macOS l’exige. [Autorisations de capture Apple](https://support.apple.com/guide/mac-help/control-access-to-screen-and-system-audio-recording-mchld6aa7d23/mac).
+5. Pour revenir au menu DJI, appuyer sur **Retour** dans les lunettes. Pour refaire un essai, rouvrir PC Display puis relancer le client. Pour tester une mire avant de partager le bureau, utiliser `bash Mire.command`.
 
 Fermer le client avec **q** puis Entrée. Pour revenir au menu DJI, appuyer sur **Retour** dans les lunettes. En cas de retour en 3D après une vue extérieure, quitter la vue extérieure puis faire Retour et rouvrir PC Display. Le pont tente le retour en 2D à son démarrage.
 

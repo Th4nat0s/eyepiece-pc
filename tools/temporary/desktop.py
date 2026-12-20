@@ -209,9 +209,8 @@ def main():
     if opt.test:
         args = ["--source", "test", "--frames", "300", "--duration", "5", "--encoder", "x264"]
     elif sys.platform == "darwin":
-        # ScreenCaptureKit can deliver GPU surfaces with a display-sized stride.
-        # CPU conversion avoids corrupted/partial frames on the temporary relay.
-        args = ["--source", "sck", "--cursor", "--encoder", "x264", "--cpu-scale"]
+        # Match the capture and encoding path used for the macOS 15 test.
+        args = ["--source", "sck", "--encoder", "x264", "--cpu-scale"]
     else:
         args = ["--source", "pipewire", "--cursor", "--encoder", "x264", "--cpu-scale"]
         cards = sorted(Path("/dev/dri").glob("card[0-9]*"))
