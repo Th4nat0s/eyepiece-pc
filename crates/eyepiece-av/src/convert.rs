@@ -153,6 +153,7 @@ impl Converter {
 
     fn cpu_chain(&self) -> String {
         let (w, h) = (self.cfg.width, self.cfg.height);
+        let flags = if self.cfg.scale_mode == "fast" { "bilinear" } else { "bicubic" };
         let fmt = if self.cfg.target == Target::Yuv420p {
             "yuv420p"
         } else {
@@ -160,11 +161,11 @@ impl Converter {
         };
         let mut s = if self.cfg.letterbox {
             format!(
-                "scale=w={w}:h={h}:flags=bicubic:threads={SWS_THREADS}:force_original_aspect_ratio=decrease:force_divisible_by=2:\
+                "scale=w={w}:h={h}:flags={flags}:threads={SWS_THREADS}:force_original_aspect_ratio=decrease:force_divisible_by=2:\
                  out_color_matrix=bt709:out_range=tv,pad=w={w}:h={h}:x=(ow-iw)/2:y=(oh-ih)/2:color=black"
             )
         } else {
-            format!("scale=w={w}:h={h}:flags=bicubic:threads={SWS_THREADS}:out_color_matrix=bt709:out_range=tv")
+            format!("scale=w={w}:h={h}:flags={flags}:threads={SWS_THREADS}:out_color_matrix=bt709:out_range=tv")
         };
         if let Some(x) = &self.cfg.extra_vf {
             s = format!("{s},{x}");
@@ -650,6 +651,18 @@ mod tests {
             .contains("out_color_matrix=bt709:out_range=tv"));
         assert!(converter.description.contains("pad=w=64:h=32"));
         assert!(converter.description.ends_with("format=nv12"));
+    }
+
+    #[test]
+    fn fast_cpu_scale_keeps_output_geometry_and_format() {
+        let mut settings = config();
+        settings.target = Target::Nv12;
+        settings.scale_mode = "fast".into();
+        let mut converter = Converter::new(settings, 60);
+        let output = converter.convert(cpu_frame()).unwrap().unwrap();
+        assert_eq!((output.width(), output.height()), (64, 32));
+        assert_eq!(output.format(), AVPixelFormat::AV_PIX_FMT_NV12 as i32);
+        assert!(converter.description.contains("flags=bilinear"));
     }
 
     #[test]

@@ -187,6 +187,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--fps", type=int, choices=range(10, 101), default=60)
+    parser.add_argument("--scale-mode", choices=("hq", "fast"), default="hq",
+                        help="fast utilise le filtre CPU bilinéaire avec le binaire corrigé")
     parser.add_argument("--test", action="store_true", help="five-second pattern without screen capture")
     opt = parser.parse_args()
     candidates = [opt.binary] if opt.binary else [
@@ -217,7 +219,7 @@ def main():
         cards = sorted(Path("/dev/dri").glob("card[0-9]*"))
         if cards:
             args += ["--kms-device", str(cards[0])]
-    return run(binary, port, args, opt.fps)
+    return run(binary, port, [*args, "--scale-mode", opt.scale_mode], opt.fps)
 
 
 if __name__ == "__main__":

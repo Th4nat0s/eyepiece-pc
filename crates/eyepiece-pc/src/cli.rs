@@ -193,7 +193,7 @@ pub struct Args {
     /// Use CPU scaling instead of VAAPI; on macOS also force BGRA capture/readback
     #[arg(long)]
     pub cpu_scale: bool,
-    /// GPU scaler quality: hq | fast | default
+    /// Scaler quality: hq | fast | default (fast uses bilinear for opaque CPU video)
     #[arg(long, default_value = "hq")]
     pub scale_mode: String,
     /// extra filters appended to the conversion chain (advanced)
