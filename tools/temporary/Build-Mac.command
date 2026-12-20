@@ -18,10 +18,15 @@ if ! command -v brew >/dev/null 2>&1; then
     exit 1
 fi
 developer_dir=$(xcode-select -p 2>/dev/null || true)
+if [[ -d "/Applications/Xcode.app/Contents/Developer" ]]; then
+    if [[ "$developer_dir" != "/Applications/Xcode.app/Contents/Developer" ]]; then
+        sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+    fi
+    sudo xcodebuild -runFirstLaunch
+    developer_dir=/Applications/Xcode.app/Contents/Developer
+fi
 if [[ -z "$developer_dir" || "$developer_dir" == "/Library/Developer/CommandLineTools" ]] || ! command -v xcodebuild >/dev/null 2>&1; then
-    echo "Xcode complet manque. Les Command Line Tools seuls ne compilent pas swift-bridge." >&2
-    echo "Installe Xcode depuis l'App Store, puis lance :" >&2
-    echo "  sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer" >&2
+    echo "Xcode complet manque. Installe-le depuis l’App Store, puis relance ce script." >&2
     exit 1
 fi
 
